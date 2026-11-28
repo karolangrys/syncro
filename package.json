@@ -1,0 +1,13 @@
+{
+  "name": "syncro-js",
+  "private": true,
+  "scripts": {
+    "build": "pnpm --filter @syncro/client build && pnpm --filter @syncro/react build && pnpm --filter @syncro/ui build && pnpm --filter @syncro/demo build",
+    "build:packages": "pnpm --filter @syncro/client build && pnpm --filter @syncro/react build && pnpm --filter @syncro/ui build",
+    "dev": "pnpm -C apps/demo dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

@@ -1,0 +1,78 @@
+# Syncro LAN stack — single port 80 with reverse proxy
+#
+# Usage:
+#   1. Copy .env.lan.example to .env.lan and set LAN_ORIGIN to your LAN IP
+#   2. docker compose -f docker-compose.lan.yml --env-file .env.lan up --build
+#
+# After startup, open http://<your-lan-ip> from any device on the network.
+#
+# All traffic goes through the nginx reverse proxy on port 80.
+# No individual service ports are exposed externally.
+
+networks:
+  syncro:
+    driver: bridge
+
+services:
+  redis:
+    image: redis:8.4.2-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [syncro]
+
+  directory:
+    build:
+      context: .
+      dockerfile: samples/Syncro.Example.DirectoryHost/Dockerfile
+    environment:
+      Redis__ConnectionString: "redis:6379"
+      Jwt__Key: "syncro-dev-secret-key-min-32-characters!!"
+      Directory__ShardServers__0__Id: "shard-1"
+      # Browser connects to gameserver via reverse proxy at LAN_ORIGIN
+      Directory__ShardServers__0__BaseUrl: "${LAN_ORIGIN}"
+      AllowedOrigins__0: "${LAN_ORIGIN}"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [syncro]
+
+  gameserver:
+    build:
+      context: .
+      dockerfile: samples/Syncro.Example.GameServerHost/Dockerfile
+    environment:
+      Redis__ConnectionString: "redis:6379"
+      Jwt__Key: "syncro-dev-secret-key-min-32-characters!!"
+      Jwt__Issuer: "syncro"
+      Shard__InstanceId: "shard-1"
+      AllowedOrigins__0: "${LAN_ORIGIN}"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [syncro]
+
+  demo:
+    build:
+      context: .
+      dockerfile: apps/demo/Dockerfile
+      args:
+        VITE_SYNCRO_DIRECTORY_BASE_URL: "${LAN_ORIGIN}"
+    depends_on:
+      - directory
+      - gameserver
+    networks: [syncro]
+
+  proxy:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - directory
+      - gameserver
+      - demo
+    networks: [syncro]

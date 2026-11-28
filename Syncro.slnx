@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Syncro.Example.DirectoryHost/Syncro.Example.DirectoryHost.csproj" />
+    <Project Path="samples/Syncro.Example.Games/Syncro.Example.Games.csproj" />
+    <Project Path="samples/Syncro.Example.GameServerHost/Syncro.Example.GameServerHost.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Syncro.Abstractions/Syncro.Abstractions.csproj" />
+    <Project Path="src/Syncro.Server/Syncro.Server.csproj" />
+    <Project Path="src/Syncro.Persistence.Redis/Syncro.Persistence.Redis.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Syncro.Tests/Syncro.Tests.csproj" />
+  </Folder>
+</Solution>

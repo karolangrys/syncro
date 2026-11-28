@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <SyncroRootDir>$(MSBuildThisFileDirectory)</SyncroRootDir>
+    <SyncroAbstractionsProject>$(MSBuildThisFileDirectory)src\Syncro.Abstractions\Syncro.Abstractions.csproj</SyncroAbstractionsProject>
+    <SyncroServerProject>$(MSBuildThisFileDirectory)src\Syncro.Server\Syncro.Server.csproj</SyncroServerProject>
+    <SyncroRedisProject>$(MSBuildThisFileDirectory)src\Syncro.Persistence.Redis\Syncro.Persistence.Redis.csproj</SyncroRedisProject>
+  </PropertyGroup>
+</Project>

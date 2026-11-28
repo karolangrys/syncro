@@ -1,0 +1,80 @@
+# Full Syncro development stack
+#
+# Usage:
+#   docker compose up --build
+#
+# After startup, open http://localhost:5002
+#
+# Services:
+#   redis      — session/state store            → localhost:6379
+#   directory  — lobby & invite management       → http://localhost:5000
+#   gameserver — game runtime (SignalR hub)       → http://localhost:5001
+#   demo       — React frontend (nginx)           → http://localhost:5002
+#
+# NOTE: VITE_SYNCRO_DIRECTORY_BASE_URL is baked into the frontend bundle
+#       at build time (Vite). The browser connects directly to the directory
+#       service, so it must be a host-accessible URL (localhost:5000).
+
+networks:
+  syncro:
+    driver: bridge
+
+services:
+  redis:
+    image: redis:8.4.2-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [syncro]
+
+  directory:
+    build:
+      context: .
+      dockerfile: samples/Syncro.Example.DirectoryHost/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      Redis__ConnectionString: "redis:6379"
+      Jwt__Key: "syncro-dev-secret-key-min-32-characters!!"
+      Directory__ShardServers__0__Id: "shard-1"
+      # Browser connects to gameserver directly, so the URL must be host-accessible
+      Directory__ShardServers__0__BaseUrl: "http://localhost:5001"
+      AllowedOrigins__0: "http://localhost:5002"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [syncro]
+
+  gameserver:
+    build:
+      context: .
+      dockerfile: samples/Syncro.Example.GameServerHost/Dockerfile
+    ports:
+      - "5001:8080"
+    environment:
+      Redis__ConnectionString: "redis:6379"
+      Jwt__Key: "syncro-dev-secret-key-min-32-characters!!"
+      Jwt__Issuer: "syncro"
+      Shard__InstanceId: "shard-1"
+      AllowedOrigins__0: "http://localhost:5002"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [syncro]
+
+  demo:
+    build:
+      context: .
+      dockerfile: apps/demo/Dockerfile
+      args:
+        VITE_SYNCRO_DIRECTORY_BASE_URL: "http://localhost:5000"
+    ports:
+      - "5002:80"
+    depends_on:
+      - directory
+      - gameserver
+    networks: [syncro]

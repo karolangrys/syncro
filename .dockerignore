@@ -1,0 +1,32 @@
+# Dependencies
+**/node_modules
+
+# .NET build outputs
+**/bin
+**/obj
+
+# Frontend build outputs
+**/dist
+**/.tanstack
+
+# Version control
+.git
+.gitignore
+
+# IDE / OS / Tooling
+.idea
+.vs
+.vscode
+.claude
+*.user
+*.DotSettings.user
+.DS_Store
+Thumbs.db
+
+# Tests (not needed in runtime images)
+tests
+
+# Secrets / local overrides
+**/.env
+**/.env.local
+**/appsettings.local.json
