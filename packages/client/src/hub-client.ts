@@ -68,7 +68,7 @@ export class SyncroHubClient {
   private subscribeEvent<T>(
     conn: signalR.HubConnection,
     eventName: string,
-    schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+    schema: z.ZodType<T>,
     handler?: (event: T) => void,
   ) {
     conn.on(eventName, (data: unknown) => {

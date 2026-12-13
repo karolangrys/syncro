@@ -1,8 +1,8 @@
 import type { z } from "zod";
 
 export interface GameDefinition<TPublic, TPrivate> {
-  publicState: z.ZodType<TPublic, z.ZodTypeDef, unknown>;
-  privateState?: z.ZodType<TPrivate, z.ZodTypeDef, unknown>;
+  publicState: z.ZodType<TPublic>;
+  privateState?: z.ZodType<TPrivate>;
 }
 
 export interface TypedGameHandle<TPublic, TPrivate>
