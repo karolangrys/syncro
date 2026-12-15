@@ -400,7 +400,7 @@ export function useSyncro() {
     [connectHub, directoryClient, tokenLeaseRef],
   );
 
-  const reconnectLobby = useCallback(async () => {
+  const reconnectLobby = useCallback(async (opts?: { silentOnNotFound?: boolean }) => {
     const st = useSyncroStore.getState();
     if (!st.lobbyId || st.connectionStatus === "connected" || st.connectionStatus === "connecting") {
       return;
@@ -440,7 +440,8 @@ export function useSyncro() {
         (e.status === 403 || e.status === 404)
       ) {
         tokenLeaseRef.current = null;
-        useSyncroStore.getState().reset(e.message);
+        const preserveError = e.status === 404 && opts?.silentOnNotFound ? null : e.message;
+        useSyncroStore.getState().reset(preserveError);
       } else {
         useSyncroStore
           .getState()
@@ -459,7 +460,7 @@ export function useSyncro() {
       st.connectionStatus === "disconnected" &&
       !autoResumeInFlight
     ) {
-      autoResumeInFlight = reconnectLobby().finally(() => {
+      autoResumeInFlight = reconnectLobby({ silentOnNotFound: true }).finally(() => {
         autoResumeInFlight = null;
       });
     }
